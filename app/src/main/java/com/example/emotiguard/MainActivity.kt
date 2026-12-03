@@ -79,11 +79,6 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
             log(if (monitoring) "Monitoring resumed" else "Monitoring paused")
         }
         findViewById<Button>(R.id.btnStopAlarm).setOnClickListener { dispatcher.stopAlarm() }
-        // Tap anywhere on the camera view to show/hide the face mesh (hidden by default)
-        overlay.setOnClickListener {
-            overlay.toggleMesh()
-            log(if (overlay.showMesh) "Face mesh on" else "Face mesh off")
-        }
         findViewById<Button>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -138,7 +133,6 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
         val blend = result.faceBlendshapes().orElse(null)?.firstOrNull()
             ?.associate { it.categoryName() to it.score() }
         val matrix = result.facialTransformationMatrixes().orElse(null)?.firstOrNull()
-        val landmarks = result.faceLandmarks().firstOrNull() ?: emptyList()
 
         val features = extractor.update(blend, matrix, now)
         val currentRules = rules
@@ -156,7 +150,7 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
             .groupBy { it.feature }.mapValues { e -> e.value.minOf { it.threshold } }
 
         runOnUiThread {
-            overlay.update(landmarks, imageWidth, imageHeight, features, thr, status)
+            overlay.update(imageWidth, imageHeight, features, thr, status)
             for ((rule, value) in fired) {
                 log("RULE: ${rule.name} → ${rule.actions.joinToString()}")
                 dispatcher.dispatch(rule, value)
