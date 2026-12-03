@@ -79,6 +79,11 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
             log(if (monitoring) "Monitoring resumed" else "Monitoring paused")
         }
         findViewById<Button>(R.id.btnStopAlarm).setOnClickListener { dispatcher.stopAlarm() }
+        // Tap anywhere on the camera view to show/hide the face mesh (hidden by default)
+        overlay.setOnClickListener {
+            overlay.toggleMesh()
+            log(if (overlay.showMesh) "Face mesh on" else "Face mesh off")
+        }
         findViewById<Button>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }

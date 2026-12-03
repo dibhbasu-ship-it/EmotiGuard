@@ -20,6 +20,12 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
     private var thresholds: Map<Feature, Float> = emptyMap()
     private var status = ""
 
+    /** Face mesh (landmark dots) hidden by default; toggle with toggleMesh(). */
+    var showMesh = false
+        private set
+
+    fun toggleMesh() { showMesh = !showMesh; invalidate() }
+
     private val dp = resources.displayMetrics.density
     private val pointPaint = Paint().apply { color = Color.CYAN; style = Paint.Style.FILL; isAntiAlias = true }
     private val panelPaint = Paint().apply { color = Color.argb(150, 0, 0, 0) }
@@ -44,8 +50,10 @@ class OverlayView(context: Context, attrs: AttributeSet?) : View(context, attrs)
         val scale = max(width / imgW.toFloat(), height / imgH.toFloat())
         val dx = (width - imgW * scale) / 2f
         val dy = (height - imgH * scale) / 2f
-        for (p in landmarks) {
-            canvas.drawCircle(p.x() * imgW * scale + dx, p.y() * imgH * scale + dy, 1.4f * dp, pointPaint)
+        if (showMesh) {
+            for (p in landmarks) {
+                canvas.drawCircle(p.x() * imgW * scale + dx, p.y() * imgH * scale + dy, 1.4f * dp, pointPaint)
+            }
         }
 
         // Feature panel
