@@ -1,0 +1,37 @@
+package com.example.emotiguard
+
+import android.content.Context
+
+class AppSettings(ctx: Context) {
+    private val p = ctx.getSharedPreferences("emotiguard", Context.MODE_PRIVATE)
+
+    var deviceLabel: String
+        get() = p.getString("label", "EmotiGuard phone")!!
+        set(v) = p.edit().putString("label", v).apply()
+    /** Comma-separated phone numbers for SMS alerts. */
+    var smsNumbers: String
+        get() = p.getString("sms", "")!!
+        set(v) = p.edit().putString("sms", v).apply()
+    var ntfyServer: String
+        get() = p.getString("ntfyServer", "https://ntfy.sh")!!
+        set(v) = p.edit().putString("ntfyServer", v).apply()
+    var ntfyTopic: String
+        get() = p.getString("ntfyTopic", "")!!
+        set(v) = p.edit().putString("ntfyTopic", v).apply()
+    var telegramToken: String
+        get() = p.getString("tgToken", "")!!
+        set(v) = p.edit().putString("tgToken", v).apply()
+    var telegramChatId: String
+        get() = p.getString("tgChat", "")!!
+        set(v) = p.edit().putString("tgChat", v).apply()
+    var alarmSeconds: Int
+        get() = p.getInt("alarmSec", 10)
+        set(v) = p.edit().putInt("alarmSec", v).apply()
+
+    var rulesJson: String
+        get() = p.getString("rules", null) ?: Rule.listToJson(Rule.DEFAULTS)
+        set(v) = p.edit().putString("rules", v).apply()
+
+    val rules: List<Rule>
+        get() = try { Rule.listFromJson(rulesJson) } catch (e: Exception) { Rule.DEFAULTS }
+}
