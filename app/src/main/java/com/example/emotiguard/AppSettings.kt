@@ -29,6 +29,11 @@ class AppSettings(ctx: Context) {
         get() = p.getBoolean("consent", false)
         set(v) = p.edit().putBoolean("consent", v).apply()
 
+    /** Cached Pro-unlock entitlement. Source of truth is Google Play; this is the offline cache. */
+    var isPro: Boolean
+        get() = p.getBoolean("pro", false)
+        set(v) = p.edit().putBoolean("pro", v).apply()
+
     var rulesJson: String
         get() = p.getString("rules", null) ?: Rule.listToJson(Rule.DEFAULTS)
         set(v) = p.edit().putString("rules", v).apply()

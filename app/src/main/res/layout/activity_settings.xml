@@ -9,6 +9,12 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <Button android:id="@+id/btnPro" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Unlock Pro" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" android:textSize="11sp"
+            android:text="Free: up to 2 active rules, local alarm only. Pro: unlimited rules + online alerts." />
+
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Device label (shown in alerts)" android:textStyle="bold" />
         <EditText android:id="@+id/edLabel" android:layout_width="match_parent" android:layout_height="wrap_content"

@@ -67,4 +67,6 @@ dependencies {
     implementation("androidx.camera:camera-view:$camerax")
 
     implementation("com.google.mediapipe:tasks-vision:0.10.14")
+
+    implementation("com.android.billingclient:billing-ktx:7.1.1")
 }

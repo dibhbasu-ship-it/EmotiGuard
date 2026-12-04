@@ -11,6 +11,8 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var settings: AppSettings
     private lateinit var dispatcher: AlertDispatcher
+    private lateinit var billing: BillingManager
+    private lateinit var btnPro: Button
     private lateinit var edLabel: EditText
     private lateinit var edNtfyServer: EditText
     private lateinit var edNtfyTopic: EditText
@@ -46,6 +48,17 @@ class SettingsActivity : AppCompatActivity() {
         edAlarmSec.setText(settings.alarmSeconds.toString())
         edRules.setText(settings.rulesJson)
 
+        btnPro = findViewById(R.id.btnPro)
+        billing = BillingManager(this, settings,
+            onProChanged = { runOnUiThread { refreshProUi() } },
+            log = { msg -> runOnUiThread { txtStatus.text = msg } })
+        billing.start()
+        refreshProUi()
+        btnPro.setOnClickListener {
+            if (settings.isPro) { billing.restorePurchases(); txtStatus.text = "Pro is active" }
+            else if (!billing.launchPurchase(this)) txtStatus.text = "Pro not ready yet — try again shortly"
+        }
+
         findViewById<Button>(R.id.btnHelp).setOnClickListener { showHelp() }
         findViewById<Button>(R.id.btnSave).setOnClickListener { if (save()) finish() }
         findViewById<Button>(R.id.btnReset).setOnClickListener {
@@ -54,12 +67,24 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnTest).setOnClickListener {
             if (!save()) return@setOnClickListener
             val acts = mutableSetOf(Action.ALARM)
-            if (settings.ntfyTopic.isNotBlank()) acts += Action.NTFY
-            if (settings.telegramToken.isNotBlank() && settings.telegramChatId.isNotBlank()) acts += Action.TELEGRAM
+            if (settings.isPro) {
+                if (settings.ntfyTopic.isNotBlank()) acts += Action.NTFY
+                if (settings.telegramToken.isNotBlank() && settings.telegramChatId.isNotBlank()) acts += Action.TELEGRAM
+            }
             dispatcher.dispatch(Rule("test", "Test alert", Feature.MOUTH_OPEN, Op.GT, 0f, 0, 0, acts), 0f)
-            txtStatus.text = "Test sent via: ${acts.joinToString()}"
+            txtStatus.text = if (settings.isPro) "Test sent via: ${acts.joinToString()}"
+                             else "Test sent (alarm). Online alerts are a Pro feature."
         }
         findViewById<Button>(R.id.btnStopTest).setOnClickListener { dispatcher.stopAlarm() }
+    }
+
+    private fun refreshProUi() {
+        if (settings.isPro) {
+            btnPro.text = "✓ Facedynamics Pro (active)"
+        } else {
+            val price = billing.priceText
+            btnPro.text = if (price != null) "Unlock Pro — $price" else "Unlock Pro"
+        }
     }
 
     /** Explains, in plain language, how to write a rule in the JSON editor. */
@@ -101,6 +126,11 @@ class SettingsActivity : AppCompatActivity() {
             2. Fill ntfy / Telegram above if you use those actions.
             3. Tap Save, then "Send test alert" to check it.
             4. Tune the threshold while watching the live bars on the main screen.
+
+            Free vs Pro:
+            • Free — up to ${Entitlements.FREE_MAX_RULES} active rules, local ALARM only.
+            • Pro — unlimited rules + online alerts (NTFY, TELEGRAM).
+            Extra rules and online actions are saved, but only take effect with Pro.
         """.trimIndent()
         AlertDialog.Builder(this)
             .setTitle("How to create an alert")
@@ -124,5 +154,5 @@ class SettingsActivity : AppCompatActivity() {
         return true
     }
 
-    override fun onDestroy() { super.onDestroy(); dispatcher.shutdown() }
+    override fun onDestroy() { super.onDestroy(); dispatcher.shutdown(); billing.end() }
 }
