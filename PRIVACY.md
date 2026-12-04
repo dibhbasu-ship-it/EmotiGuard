@@ -42,5 +42,4 @@ EmotiGuard is for entertainment and personal use only. It is **not** a safety, m
 or driver-monitoring device, and must not be relied upon to keep anyone safe or awake.
 
 ## Contact
-Questions about this policy: open an issue at
-https://github.com/dibhbasu-ship-it/EmotiGuard
+Questions about this policy? Email your-contact-email@example.com
