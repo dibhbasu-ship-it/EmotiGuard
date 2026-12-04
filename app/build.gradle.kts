@@ -18,7 +18,22 @@ android {
         versionName = "1.0"
     }
 
+    // Stable debug key committed to the repo, so every CI build is signed with the
+    // same certificate and new APKs install over the previous one (no uninstall).
+    // Debug-only: use a real keystore / Play App Signing for a store release.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
         }

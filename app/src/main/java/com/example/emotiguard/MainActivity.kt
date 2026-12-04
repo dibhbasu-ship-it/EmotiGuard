@@ -212,6 +212,6 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
     }
 
     companion object {
-        const val PRIVACY_URL = "https://github.com/dibhbasu-ship-it/EmotiGuard/blob/main/PRIVACY.md"
+        const val PRIVACY_URL = "https://dibhbasu-ship-it.github.io/EmotiGuard/"
     }
 }
