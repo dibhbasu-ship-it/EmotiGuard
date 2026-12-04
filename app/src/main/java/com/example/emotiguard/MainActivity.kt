@@ -3,6 +3,7 @@ package com.example.emotiguard
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.WindowManager
@@ -10,6 +11,7 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -83,12 +85,45 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
-        val needed = mutableListOf(Manifest.permission.CAMERA)
-        if (settings.rules.any { Action.SMS in it.actions && it.enabled } && settings.smsNumbers.isNotBlank())
-            needed += Manifest.permission.SEND_SMS
-        val missing = needed.filterNot { hasPerm(it) }
-        if (missing.isEmpty()) startCamera() else permLauncher.launch(missing.toTypedArray())
+        maybeStartWithConsent()
         log("Tip: tap Calibrate while looking neutral for best accuracy")
+    }
+
+    /** One-time consent + disclaimer shown before the camera starts. */
+    private fun maybeStartWithConsent() {
+        if (settings.consentGiven) { ensureCameraThenStart(); return }
+        AlertDialog.Builder(this)
+            .setTitle("Welcome to EmotiGuard")
+            .setMessage(
+                "EmotiGuard uses your front camera to detect facial movements " +
+                "(mouth, eyes, eyebrows, head position) entirely on your device. " +
+                "No video or face data is stored or sent anywhere.\n\n" +
+                "This app is for entertainment and personal use only. It is NOT a safety, " +
+                "medical, or driver-monitoring device — do not rely on it to keep anyone safe or awake.\n\n" +
+                "By continuing you confirm you are the person being filmed (or have their permission) " +
+                "and agree to the Privacy Policy."
+            )
+            .setCancelable(false)
+            .setPositiveButton("Agree & continue") { _, _ ->
+                settings.consentGiven = true
+                ensureCameraThenStart()
+            }
+            .setNeutralButton("Privacy policy") { _, _ ->
+                openUrl(PRIVACY_URL)
+                maybeStartWithConsent()   // re-show so the user still has to accept
+            }
+            .setNegativeButton("Exit") { _, _ -> finish() }
+            .show()
+    }
+
+    private fun ensureCameraThenStart() {
+        if (hasPerm(Manifest.permission.CAMERA)) startCamera()
+        else permLauncher.launch(arrayOf(Manifest.permission.CAMERA))
+    }
+
+    private fun openUrl(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        catch (e: Exception) { log("Couldn't open link: ${e.message}") }
     }
 
     override fun onResume() {
@@ -174,5 +209,9 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
         dispatcher.shutdown()
         analysisExecutor.execute { helper?.close(); helper = null }
         analysisExecutor.shutdown()
+    }
+
+    companion object {
+        const val PRIVACY_URL = "https://github.com/dibhbasu-ship-it/EmotiGuard/blob/main/PRIVACY.md"
     }
 }

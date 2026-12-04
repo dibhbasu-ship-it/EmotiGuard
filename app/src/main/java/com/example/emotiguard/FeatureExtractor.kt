@@ -14,9 +14,9 @@ class FeatureExtractor(private val alpha: Float = 0.4f) {
 
     private val blendKeys = listOf(
         "jawOpen", "mouthSmileLeft", "mouthSmileRight", "mouthFrownLeft", "mouthFrownRight",
-        "mouthPucker", "mouthPressLeft", "mouthPressRight", "mouthStretchLeft", "mouthStretchRight",
+        "mouthPucker", "mouthPressLeft", "mouthPressRight",
         "browInnerUp", "browOuterUpLeft", "browOuterUpRight", "browDownLeft", "browDownRight",
-        "eyeWideLeft", "eyeWideRight", "eyeBlinkLeft", "eyeBlinkRight", "eyeSquintLeft", "eyeSquintRight"
+        "eyeWideLeft", "eyeWideRight", "eyeBlinkLeft", "eyeBlinkRight"
     )
     private val angleKeys = listOf("yaw", "pitch", "roll")
 
@@ -105,13 +105,6 @@ class FeatureExtractor(private val alpha: Float = 0.4f) {
         out[Feature.HEAD_NOD] = abs(g("pitch"))
         out[Feature.HEAD_TILT] = abs(g("roll"))
         out[Feature.HEAD_MOVEMENT] = movement
-        // Heuristic distress score from FACS-like cues (AU1 inner brow raise, AU4 brow lowerer,
-        // AU15 lip corner depressor, AU20 lip stretch, AU7 lid tightener). Not a clinical measure.
-        out[Feature.DISTRESS] = (0.30f * g("browInnerUp") +
-                0.25f * out[Feature.BROW_FURROW]!! +
-                0.20f * out[Feature.FROWN]!! +
-                0.15f * avg("mouthStretchLeft", "mouthStretchRight") +
-                0.10f * avg("eyeSquintLeft", "eyeSquintRight")) * 1.6f
         out[Feature.NO_FACE] = 0f
 
         // 5) Temporal smoothing (EMA) to suppress jitter

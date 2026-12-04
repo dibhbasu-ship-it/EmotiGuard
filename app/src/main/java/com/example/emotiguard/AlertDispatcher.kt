@@ -1,18 +1,13 @@
 package com.example.emotiguard
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.telephony.SmsManager
-import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -22,7 +17,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 
-/** Executes rule actions: local alarm sound + vibration, SMS, ntfy push, Telegram message. */
+/** Executes rule actions: local alarm sound + vibration, ntfy push, Telegram message. */
 class AlertDispatcher(
     private val ctx: Context,
     private val settings: AppSettings,
@@ -39,7 +34,6 @@ class AlertDispatcher(
         val msg = "⚠ ${settings.deviceLabel}: ${rule.name} " +
                 "(${rule.feature.label} = ${"%.2f".format(value)}${rule.feature.unit}) at $time"
         if (Action.ALARM in rule.actions) main.post { startAlarm() }
-        if (Action.SMS in rule.actions) sendSms(msg)
         if (Action.NTFY in rule.actions) io.execute { sendNtfy(rule.name, msg) }
         if (Action.TELEGRAM in rule.actions) io.execute { sendTelegram(msg) }
     }
@@ -80,26 +74,6 @@ class AlertDispatcher(
         player = null
         vibrator?.cancel()
     }
-
-    // ---------- SMS ----------
-    private fun sendSms(msg: String) {
-        val numbers = settings.smsNumbers.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-        if (numbers.isEmpty()) { log("SMS skipped: no number set"); return }
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.SEND_SMS)
-            != PackageManager.PERMISSION_GRANTED) { log("SMS skipped: permission not granted"); return }
-        try {
-            val sms = smsManager()
-            val parts = sms.divideMessage(msg)
-            numbers.forEach { sms.sendMultipartTextMessage(it, null, parts, null, null) }
-            log("SMS sent to ${numbers.size} number(s)")
-        } catch (e: Exception) {
-            log("SMS failed: ${e.message}")
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun smsManager(): SmsManager =
-        if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(SmsManager::class.java) else SmsManager.getDefault()
 
     // ---------- ntfy (free push to any phone running the ntfy app) ----------
     private fun sendNtfy(title: String, msg: String) {

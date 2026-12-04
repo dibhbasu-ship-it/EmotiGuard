@@ -8,10 +8,6 @@ class AppSettings(ctx: Context) {
     var deviceLabel: String
         get() = p.getString("label", "EmotiGuard phone")!!
         set(v) = p.edit().putString("label", v).apply()
-    /** Comma-separated phone numbers for SMS alerts. */
-    var smsNumbers: String
-        get() = p.getString("sms", "")!!
-        set(v) = p.edit().putString("sms", v).apply()
     var ntfyServer: String
         get() = p.getString("ntfyServer", "https://ntfy.sh")!!
         set(v) = p.edit().putString("ntfyServer", v).apply()
@@ -27,6 +23,11 @@ class AppSettings(ctx: Context) {
     var alarmSeconds: Int
         get() = p.getInt("alarmSec", 10)
         set(v) = p.edit().putInt("alarmSec", v).apply()
+
+    /** Whether the user has accepted the first-run consent / disclaimer. */
+    var consentGiven: Boolean
+        get() = p.getBoolean("consent", false)
+        set(v) = p.edit().putBoolean("consent", v).apply()
 
     var rulesJson: String
         get() = p.getString("rules", null) ?: Rule.listToJson(Rule.DEFAULTS)

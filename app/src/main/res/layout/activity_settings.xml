@@ -14,10 +14,6 @@
         <EditText android:id="@+id/edLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:inputType="text" />
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="SMS numbers, comma-separated (e.g. +919876543210)" android:textStyle="bold" />
-        <EditText android:id="@+id/edSms" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="phone" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="ntfy server" android:textStyle="bold" />
         <EditText android:id="@+id/edNtfyServer" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:inputType="textUri" />
@@ -38,8 +34,14 @@
         <EditText android:id="@+id/edAlarmSec" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:inputType="number" />
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp" android:text="Rules (JSON)" android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="Rules (JSON)" android:textStyle="bold" />
+            <Button android:id="@+id/btnHelp" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="How to create an alert" android:textSize="11sp" />
+        </LinearLayout>
         <TextView android:id="@+id/txtFeatures" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:textSize="11sp" />
         <EditText android:id="@+id/edRules" android:layout_width="match_parent" android:layout_height="wrap_content"

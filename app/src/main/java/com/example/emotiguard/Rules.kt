@@ -18,7 +18,6 @@ enum class Feature(val label: String, val unit: String = "", val displayMax: Flo
     HEAD_NOD("Head up/down (pitch)", "°", 45f),
     HEAD_TILT("Head tilt (roll)", "°", 45f),
     HEAD_MOVEMENT("Head movement speed", "°/s", 200f),
-    DISTRESS("Distress score"),
     NO_FACE("No face visible", "s", 10f)
 }
 
@@ -27,7 +26,7 @@ enum class Op(val symbol: String) {
     fun test(v: Float, t: Float) = if (this == GT) v > t else v < t
 }
 
-enum class Action { ALARM, SMS, NTFY, TELEGRAM }
+enum class Action { ALARM, NTFY, TELEGRAM }
 
 data class Rule(
     val id: String,
@@ -74,8 +73,6 @@ data class Rule(
         }
 
         val DEFAULTS = listOf(
-            Rule("distress", "Sustained distress", Feature.DISTRESS, Op.GT, 0.35f, 2000, 60000,
-                setOf(Action.ALARM, Action.NTFY)),
             Rule("drowsy", "Eyes closed > 2s (drowsy)", Feature.EYES_CLOSED, Op.GT, 0.6f, 2000, 15000,
                 setOf(Action.ALARM)),
             Rule("mouth", "Mouth wide open (yawn/scream)", Feature.MOUTH_OPEN, Op.GT, 0.6f, 1500, 30000,
@@ -89,7 +86,7 @@ data class Rule(
             Rule("lookaway", "Looking away", Feature.HEAD_TURN, Op.GT, 30f, 3000, 30000,
                 setOf(Action.ALARM), enabled = false),
             Rule("absent", "Face not visible for 10s", Feature.NO_FACE, Op.GT, 10f, 0, 60000,
-                setOf(Action.ALARM, Action.NTFY, Action.SMS))
+                setOf(Action.ALARM, Action.NTFY))
         )
     }
 }
