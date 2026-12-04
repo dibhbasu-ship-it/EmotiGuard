@@ -1,11 +1,11 @@
-# EmotiGuard — Privacy Policy
+# Facedynamics — Privacy Policy
 
 _Last updated: 2026-12-04_
 
-EmotiGuard is designed to be private by default. Please read this before using the app.
+Facedynamics is designed to be private by default. Please read this before using the app.
 
 ## What the app does
-EmotiGuard uses your device's front camera to detect **facial movements** — such as
+Facedynamics uses your device's front camera to detect **facial movements** — such as
 mouth opening, eye closing, eyebrow raising and head position — in real time, and to
 trigger alerts (an on-device alarm, or an optional online notification) based on rules
 you configure.
@@ -34,11 +34,11 @@ sends nothing to them unless you set them up.
 - **Vibrate** — used for the alarm.
 
 ## Children
-EmotiGuard is not directed to children. Do not use it to film a child without the
+Facedynamics is not directed to children. Do not use it to film a child without the
 consent of a parent or guardian.
 
 ## Not a safety or medical device
-EmotiGuard is for entertainment and personal use only. It is **not** a safety, medical,
+Facedynamics is for entertainment and personal use only. It is **not** a safety, medical,
 or driver-monitoring device, and must not be relied upon to keep anyone safe or awake.
 
 ## Contact

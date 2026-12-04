@@ -93,9 +93,9 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
     private fun maybeStartWithConsent() {
         if (settings.consentGiven) { ensureCameraThenStart(); return }
         AlertDialog.Builder(this)
-            .setTitle("Welcome to EmotiGuard")
+            .setTitle("Welcome to Facedynamics")
             .setMessage(
-                "EmotiGuard uses your front camera to detect facial movements " +
+                "Facedynamics uses your front camera to detect facial movements " +
                 "(mouth, eyes, eyebrows, head position) entirely on your device. " +
                 "No video or face data is stored or sent anywhere.\n\n" +
                 "This app is for entertainment and personal use only. It is NOT a safety, " +

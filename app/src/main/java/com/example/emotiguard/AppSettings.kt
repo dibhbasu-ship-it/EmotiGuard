@@ -6,7 +6,7 @@ class AppSettings(ctx: Context) {
     private val p = ctx.getSharedPreferences("emotiguard", Context.MODE_PRIVATE)
 
     var deviceLabel: String
-        get() = p.getString("label", "EmotiGuard phone")!!
+        get() = p.getString("label", "Facedynamics phone")!!
         set(v) = p.edit().putString("label", v).apply()
     var ntfyServer: String
         get() = p.getString("ntfyServer", "https://ntfy.sh")!!
