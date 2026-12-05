@@ -37,3 +37,6 @@ Dates use the project owner's timezone (Asia/Kolkata).
   passwords are intentionally NOT stored in the repo. Next: owner adds the four
   RELEASE_* GitHub secrets, then the `release-aab` workflow can produce a signed
   bundle.
+- Owner added the RELEASE_* secrets; ran the `release-aab` workflow successfully.
+  Produced the first Play-ready signed App Bundle (Facedynamics-release-aab,
+  ~26 MB) as a workflow artifact.
