@@ -32,3 +32,8 @@ Dates use the project owner's timezone (Asia/Kolkata).
   graphics (play-assets/: 1024x500 feature graphic, 512x512 icon).
 - Started this activity log; it is updated and committed with each change going
   forward.
+- Generated the release/upload keystore (RSA 2048, alias `upload`) and delivered
+  it to the owner out-of-band (file transfer, not committed). Keystore and
+  passwords are intentionally NOT stored in the repo. Next: owner adds the four
+  RELEASE_* GitHub secrets, then the `release-aab` workflow can produce a signed
+  bundle.
