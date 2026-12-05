@@ -8,12 +8,12 @@ plugins {
 
 android {
     namespace = "com.example.emotiguard"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.facedynamics.app"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
@@ -21,12 +21,25 @@ android {
     // Stable debug key committed to the repo, so every CI build is signed with the
     // same certificate and new APKs install over the previous one (no uninstall).
     // Debug-only: use a real keystore / Play App Signing for a store release.
+    // Release (upload) key is provided via environment variables in CI (from GitHub
+    // secrets) and never committed. When they're absent, release builds are left
+    // unsigned so local/CI debug builds keep working.
+    val releaseStore = System.getenv("RELEASE_KEYSTORE_FILE")
+
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
         }
     }
 
@@ -36,6 +49,9 @@ android {
         }
         release {
             isMinifyEnabled = false
+            if (releaseStore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
