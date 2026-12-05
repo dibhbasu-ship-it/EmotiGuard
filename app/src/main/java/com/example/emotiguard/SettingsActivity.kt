@@ -1,6 +1,7 @@
 package com.example.emotiguard
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -11,7 +12,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private lateinit var settings: AppSettings
     private lateinit var dispatcher: AlertDispatcher
-    private lateinit var billing: BillingManager
+    private var billing: BillingManager? = null
     private lateinit var btnPro: Button
     private lateinit var edLabel: EditText
     private lateinit var edNtfyServer: EditText
@@ -38,7 +39,7 @@ class SettingsActivity : AppCompatActivity() {
         txtStatus = findViewById(R.id.txtStatus)
         findViewById<TextView>(R.id.txtFeatures).text =
             "Features: " + Feature.values().joinToString { it.name } +
-            "\nOps: GT, LT    Actions: " + Action.values().joinToString { it.name }
+            "\nOps: GT, LT    Actions: " + availableActions().joinToString { it.name }
 
         edLabel.setText(settings.deviceLabel)
         edNtfyServer.setText(settings.ntfyServer)
@@ -49,14 +50,24 @@ class SettingsActivity : AppCompatActivity() {
         edRules.setText(settings.rulesJson)
 
         btnPro = findViewById(R.id.btnPro)
-        billing = BillingManager(this, settings,
-            onProChanged = { runOnUiThread { refreshProUi() } },
-            log = { msg -> runOnUiThread { txtStatus.text = msg } })
-        billing.start()
-        refreshProUi()
-        btnPro.setOnClickListener {
-            if (settings.isPro) { billing.restorePurchases(); txtStatus.text = "Pro is active" }
-            else if (!billing.launchPurchase(this)) txtStatus.text = "Pro not ready yet — try again shortly"
+        if (Entitlements.PRO_ENABLED) {
+            findViewById<TextView>(R.id.txtProInfo).text =
+                "Free: ${Entitlements.FREE_MAX_RULES} active alert, local alarm only. " +
+                "Pro: unlimited alerts + online alerts."
+            val b = BillingManager(this, settings,
+                onProChanged = { runOnUiThread { refreshProUi() } },
+                log = { msg -> runOnUiThread { txtStatus.text = msg } })
+            billing = b
+            b.start()
+            refreshProUi()
+            btnPro.setOnClickListener {
+                if (settings.isPro) { b.restorePurchases(); txtStatus.text = "Pro is active" }
+                else if (!b.launchPurchase(this)) txtStatus.text = "Pro not ready yet — try again shortly"
+            }
+        } else {
+            // Pro is switched off: no Pro UI, no online-alert settings, no billing.
+            findViewById<View>(R.id.proSection).visibility = View.GONE
+            findViewById<View>(R.id.onlineSection).visibility = View.GONE
         }
 
         findViewById<Button>(R.id.btnHelp).setOnClickListener { showHelp() }
@@ -66,23 +77,31 @@ class SettingsActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnTest).setOnClickListener {
             if (!save()) return@setOnClickListener
+            val pro = Entitlements.hasPro(settings)
             val acts = mutableSetOf(Action.ALARM)
-            if (settings.isPro) {
+            if (pro) {
                 if (settings.ntfyTopic.isNotBlank()) acts += Action.NTFY
                 if (settings.telegramToken.isNotBlank() && settings.telegramChatId.isNotBlank()) acts += Action.TELEGRAM
             }
             dispatcher.dispatch(Rule("test", "Test alert", Feature.MOUTH_OPEN, Op.GT, 0f, 0, 0, acts), 0f)
-            txtStatus.text = if (settings.isPro) "Test sent via: ${acts.joinToString()}"
-                             else "Test sent (alarm). Online alerts are a Pro feature."
+            txtStatus.text = when {
+                pro -> "Test sent via: ${acts.joinToString()}"
+                Entitlements.PRO_ENABLED -> "Test sent (alarm). Online alerts are a Pro feature."
+                else -> "Test alarm sent"
+            }
         }
         findViewById<Button>(R.id.btnStopTest).setOnClickListener { dispatcher.stopAlarm() }
     }
+
+    /** Actions the current tier can use: alarm only unless Pro is on and owned. */
+    private fun availableActions(): List<Action> =
+        if (Entitlements.hasPro(settings)) Action.values().toList() else listOf(Action.ALARM)
 
     private fun refreshProUi() {
         if (settings.isPro) {
             btnPro.text = "✓ Facedynamics Pro (active)"
         } else {
-            val price = billing.priceText
+            val price = billing?.priceText
             btnPro.text = if (price != null) "Unlock Pro — $price" else "Unlock Pro"
         }
     }
@@ -103,9 +122,7 @@ class SettingsActivity : AppCompatActivity() {
               (e.g. 2000 = 2 seconds). Stops flicker.
             • cooldownMs — minimum gap between two alerts for this rule
               (e.g. 30000 = 30 seconds).
-            • actions — any of: ${Action.values().joinToString { it.name }}
-              ALARM = loud sound + vibration; NTFY = push to another phone;
-              TELEGRAM = message via your bot.
+            ${actionsHelp()}
             • enabled — true or false.
 
             Example — sound the alarm when the mouth is wide open for 1.5s:
@@ -117,26 +134,42 @@ class SettingsActivity : AppCompatActivity() {
               "threshold": 0.6,
               "holdMs": 1500,
               "cooldownMs": 30000,
-              "actions": ["ALARM", "NTFY"],
+              "actions": ${exampleActions()},
               "enabled": true
             }
 
             Steps:
-            1. Add your rule inside the [ ... ] list (comma-separate rules).
-            2. Fill ntfy / Telegram above if you use those actions.
-            3. Tap Save, then "Send test alert" to check it.
-            4. Tune the threshold while watching the live bars on the main screen.
+            1. Put your rule inside the [ ... ] list.
+            2. Tap Save, then "Send test alert" to check it.
+            3. Tune the threshold while watching the live bars on the main screen.
 
-            Free vs Pro:
-            • Free — up to ${Entitlements.FREE_MAX_RULES} active rules, local ALARM only.
-            • Pro — unlimited rules + online alerts (NTFY, TELEGRAM).
-            Extra rules and online actions are saved, but only take effect with Pro.
+            ${limitHelp()}
         """.trimIndent()
         AlertDialog.Builder(this)
             .setTitle("How to create an alert")
             .setMessage(msg)
             .setPositiveButton("Got it", null)
             .show()
+    }
+
+    private fun actionsHelp(): String =
+        if (Entitlements.hasPro(settings))
+            "• actions — any of: ALARM, NTFY, TELEGRAM\n" +
+            "  ALARM = loud sound + vibration; NTFY = push to another phone;\n" +
+            "  TELEGRAM = message via your bot."
+        else "• actions — [\"ALARM\"] (loud sound + vibration)."
+
+    private fun exampleActions(): String =
+        if (Entitlements.hasPro(settings)) "[\"ALARM\", \"NTFY\"]" else "[\"ALARM\"]"
+
+    private fun limitHelp(): String = when {
+        Entitlements.hasPro(settings) -> "Pro: unlimited active alerts."
+        Entitlements.PRO_ENABLED ->
+            "Free: ${Entitlements.FREE_MAX_RULES} active alert, local ALARM only. " +
+            "Pro unlocks unlimited alerts + online alerts."
+        else ->
+            "You can have ${Entitlements.FREE_MAX_RULES} active alert at a time. " +
+            "If several rules are enabled, only the first one runs."
     }
 
     private fun save(): Boolean {
@@ -154,5 +187,5 @@ class SettingsActivity : AppCompatActivity() {
         return true
     }
 
-    override fun onDestroy() { super.onDestroy(); dispatcher.shutdown(); billing.end() }
+    override fun onDestroy() { super.onDestroy(); dispatcher.shutdown(); billing?.end() }
 }

@@ -128,7 +128,7 @@ class MainActivity : AppCompatActivity(), FaceLandmarkerHelper.Listener {
 
     override fun onResume() {
         super.onResume()
-        rules = Entitlements.enforce(settings.rules, settings.isPro)
+        rules = Entitlements.enforce(settings.rules, Entitlements.hasPro(settings))
         engine.reset()
     }
 

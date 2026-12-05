@@ -40,3 +40,9 @@ Dates use the project owner's timezone (Asia/Kolkata).
 - Owner added the RELEASE_* secrets; ran the `release-aab` workflow successfully.
   Produced the first Play-ready signed App Bundle (Facedynamics-release-aab,
   ~26 MB) as a workflow artifact.
+- Pro hidden behind a master switch (`Entitlements.PRO_ENABLED = false`): no
+  "Unlock Pro" button, no Pro text, no online-alert (ntfy/Telegram) settings,
+  billing not started. Free tier now allows 1 active alert (local alarm only).
+  Default rules: only "Mouth wide open" enabled, the rest are disabled examples.
+  Store listing copy updated to drop Pro/online-alert mentions. Billing code is
+  kept intact for later; flip `PRO_ENABLED` to true to bring Pro back.

@@ -9,32 +9,37 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <Button android:id="@+id/btnPro" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="Unlock Pro" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp" android:textSize="11sp"
-            android:text="Free: up to 2 active rules, local alarm only. Pro: unlimited rules + online alerts." />
+        <LinearLayout android:id="@+id/proSection" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <Button android:id="@+id/btnPro" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="Unlock Pro" />
+            <TextView android:id="@+id/txtProInfo" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:textSize="11sp" />
+        </LinearLayout>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Device label (shown in alerts)" android:textStyle="bold" />
         <EditText android:id="@+id/edLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:inputType="text" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="ntfy server" android:textStyle="bold" />
-        <EditText android:id="@+id/edNtfyServer" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="textUri" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="ntfy topic (use a long, hard-to-guess name)" android:textStyle="bold" />
-        <EditText android:id="@+id/edNtfyTopic" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="text" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="Telegram bot token" android:textStyle="bold" />
-        <EditText android:id="@+id/edTgToken" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="textPassword" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="Telegram chat id" android:textStyle="bold" />
-        <EditText android:id="@+id/edTgChat" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:inputType="text" />
+        <LinearLayout android:id="@+id/onlineSection" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="ntfy server" android:textStyle="bold" />
+            <EditText android:id="@+id/edNtfyServer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textUri" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="ntfy topic (use a long, hard-to-guess name)" android:textStyle="bold" />
+            <EditText android:id="@+id/edNtfyTopic" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="text" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Telegram bot token" android:textStyle="bold" />
+            <EditText android:id="@+id/edTgToken" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textPassword" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Telegram chat id" android:textStyle="bold" />
+            <EditText android:id="@+id/edTgChat" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="text" />
+        </LinearLayout>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Alarm duration (seconds)" android:textStyle="bold" />
         <EditText android:id="@+id/edAlarmSec" android:layout_width="match_parent" android:layout_height="wrap_content"

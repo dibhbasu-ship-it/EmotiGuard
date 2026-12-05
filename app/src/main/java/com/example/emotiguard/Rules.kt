@@ -72,21 +72,23 @@ data class Rule(
             return (0 until arr.length()).map { fromJson(arr.getJSONObject(it)) }
         }
 
+        /** One active example (fits the free 1-alert limit); the rest are ready-made
+         *  examples you can switch on by setting "enabled": true. */
         val DEFAULTS = listOf(
-            Rule("drowsy", "Eyes closed > 2s (drowsy)", Feature.EYES_CLOSED, Op.GT, 0.6f, 2000, 15000,
+            Rule("mouth", "Mouth wide open", Feature.MOUTH_OPEN, Op.GT, 0.6f, 1500, 30000,
                 setOf(Action.ALARM)),
-            Rule("mouth", "Mouth wide open (yawn/scream)", Feature.MOUTH_OPEN, Op.GT, 0.6f, 1500, 30000,
-                setOf(Action.ALARM, Action.NTFY)),
+            Rule("eyes", "Eyes closed > 2s", Feature.EYES_CLOSED, Op.GT, 0.6f, 2000, 15000,
+                setOf(Action.ALARM), enabled = false),
             Rule("brows", "Eyebrows raised", Feature.BROW_RAISE, Op.GT, 0.5f, 1000, 30000,
-                setOf(Action.NTFY)),
-            Rule("shock", "Eyes wide open (shock)", Feature.EYES_WIDE, Op.GT, 0.5f, 1000, 30000,
-                setOf(Action.NTFY), enabled = false),
+                setOf(Action.ALARM), enabled = false),
+            Rule("shock", "Eyes wide open", Feature.EYES_WIDE, Op.GT, 0.5f, 1000, 30000,
+                setOf(Action.ALARM), enabled = false),
             Rule("movement", "Rapid head movement", Feature.HEAD_MOVEMENT, Op.GT, 120f, 800, 30000,
-                setOf(Action.NTFY)),
+                setOf(Action.ALARM), enabled = false),
             Rule("lookaway", "Looking away", Feature.HEAD_TURN, Op.GT, 30f, 3000, 30000,
                 setOf(Action.ALARM), enabled = false),
             Rule("absent", "Face not visible for 10s", Feature.NO_FACE, Op.GT, 10f, 0, 60000,
-                setOf(Action.ALARM, Action.NTFY))
+                setOf(Action.ALARM), enabled = false)
         )
     }
 }
