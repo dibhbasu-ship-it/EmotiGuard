@@ -46,3 +46,5 @@ Dates use the project owner's timezone (Asia/Kolkata).
   Default rules: only "Mouth wide open" enabled, the rest are disabled examples.
   Store listing copy updated to drop Pro/online-alert mentions. Billing code is
   kept intact for later; flip `PRO_ENABLED` to true to bring Pro back.
+- Privacy policy contact email set to the owner's address (docs/index.html and
+  PRIVACY.md), replacing the placeholder.
